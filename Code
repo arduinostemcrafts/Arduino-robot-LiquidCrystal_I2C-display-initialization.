@@ -1,0 +1,54 @@
+#include <Wire.h> 
+#include <LiquidCrystal_I2C.h>
+
+// 16x2 LCD
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+int scrollSpeed = 250;   // lower = faster scroll
+int stepDelay  = 500;   // time per 1%
+
+char text[] = "Initializing robot...    ";
+int textLength = sizeof(text) - 1;
+
+int scrollIndex = 0; 
+
+void setup() {
+  lcd.init();         
+  lcd.backlight();    
+
+  for (int i = 1; i <= 100; i++) {
+
+    lcd.setCursor(0, 1);
+    lcd.print("                ");
+
+    char percent[6];
+    sprintf(percent, "%d%%", i);
+
+    int pos = (16 - strlen(percent)) / 2;
+    lcd.setCursor(pos, 1);
+    lcd.print(percent);
+
+    int steps = stepDelay / scrollSpeed;
+
+    for (int j = 0; j < steps; j++) {
+
+      lcd.setCursor(0, 0);
+
+      // print 16-character window
+      for (int k = 0; k < 16; k++) {
+        int index = (scrollIndex + k) % textLength;
+        lcd.print(text[index]);
+      }
+
+      scrollIndex++; 
+      delay(scrollSpeed);
+    }
+  }
+
+  lcd.clear();
+  lcd.setCursor(2, 0);
+  lcd.print("Robot ready");
+}
+
+void loop() {
+}
